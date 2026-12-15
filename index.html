@@ -123,7 +123,7 @@ textarea{min-height:64px;resize:vertical}
 .blk .bh{padding-right:62px}
 .tick{position:absolute;top:14px;right:14px;display:none;font-size:12px;font-weight:700;color:var(--good-ink);border:1px solid var(--line);border-radius:99px;padding:2px 9px}
 .blk.done .tick{display:inline}
-.blk.done{opacity:.6}
+.blk.done>:not(.after){opacity:.6}
 .blk.now{border-color:var(--accent);box-shadow:inset 4px 0 0 var(--accent)}
 .spec{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:10px 0 4px}
 .spec dt{font:600 13px/1.6 var(--display);text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
@@ -491,13 +491,13 @@ function renderCheck(host,d,s){
 function tokens(key,n,on,labels){var h='<div class="tokens" data-tok="'+key+'">';for(var i=0;i<n;i++)h+='<button type="button" class="tok'+(i<on?' on':'')+'" data-i="'+i+'" aria-pressed="'+(i<on)+'">'+esc(labels?labels[i]:i+1)+'</button>';return h+'</div>'}
 function goal(t){return '<p class="note" style="margin-top:6px"><b>Goal:</b> '+t+'</p>'}
 function verdict(key,d){
-  if(d.easy)return '<p class="note" style="margin-top:10px">Easy version: no step change today.</p>';
-  if(key==='snatch'||key==='abc')return '<p class="q">When done: '+(key==='abc'?'every round smooth, with breathing settled before the next?':'every set on time and crisp?')+'</p>'+seg('v-'+key,[['up','Yes, comfortably'],['same','Only just'],['grind','No']],d.v[key]||'')+'<details><summary>What these do</summary><p class="note">Yes, comfortably moves up one step next time. Only just repeats this step. No twice running drops a step.</p></details>';
-  return '<p class="q">When done: good reps left on your hardest set?</p>'+seg('v-'+key,[['up','2 or more'],['same','Only 1'],['grind','None']],d.v[key]||'')+'<details><summary>What these do</summary><p class="note">2 or more moves up one step next time. Only 1 repeats this step. None twice running drops a step. Steps are never skipped.</p></details>';
+  if(d.easy)return '<div class="after"><p class="note" style="margin-top:10px">Easy version: no step change today.</p></div>';
+  if(key==='snatch'||key==='abc')return '<div class="after"><p class="q">When done: '+(key==='abc'?'every round smooth, with breathing settled before the next?':'every set on time and crisp?')+'</p>'+seg('v-'+key,[['up','Yes, comfortably'],['same','Only just'],['grind','No']],d.v[key]||'')+'<details><summary>What these do</summary><p class="note">Yes, comfortably moves up one step next time. Only just repeats this step. No twice running drops a step.</p></details></div>';
+  return '<div class="after"><p class="q">When done: good reps left on your hardest set?</p>'+seg('v-'+key,[['up','2 or more'],['same','Only 1'],['grind','None']],d.v[key]||'')+'<details><summary>What these do</summary><p class="note">2 or more moves up one step next time. Only 1 repeats this step. None twice running drops a step. Steps are never skipped.</p></details></div>';
 }
 function numField(id,label,val,ph){return '<label>'+esc(label)+'<input id="'+id+'" inputmode="numeric" value="'+esc(val)+'" placeholder="'+esc(ph||'')+'"></label>'}
 function part(t,x){return '<p style="margin:14px 0 2px"><b>'+t+'</b> <span class="note">'+x+'</span></p>'}
-function rowsField(d){return '<div class="row"><label class="note">Bell used for rows <select id="rowbell" style="border:1px solid var(--line);border-radius:8px;background:var(--surface);padding:8px;min-height:40px">'+['16','20','24'].map(function(b){return '<option value="'+b+'"'+((d.rowBell||'20')===b?' selected':'')+'>'+b+' kg</option>'}).join('')+'</select></label><label class="toggle"><input type="checkbox" id="rows"'+(d.rows?' checked':'')+'> Rows done</label></div>'}
+function rowsField(d){return '<div class="row"><label class="note">Bell used for rows <select id="rowbell" style="border:1px solid var(--line);border-radius:8px;background:var(--surface);padding:8px;min-height:40px">'+['16','20','24'].map(function(b){return '<option value="'+b+'"'+((d.rowBell||'20')===b?' selected':'')+'>'+b+' kg</option>'}).join('')+'</select></label></div>'}
 function timerBox(ready){return '<div class="timer" id="timer"><div class="phase" id="tphase">Ready</div><div class="clock num" id="tclock">'+ready+'</div><div class="row" style="justify-content:center"><button class="btn" id="tgo" type="button">Start timer</button><button class="btn small" id="treset" type="button">Reset</button></div></div>'}
 var OUT=[];
 function blk(o){
@@ -508,13 +508,14 @@ function renderWork(host,d,s){
   s=forSession(s,d.type);OUT=[];host.classList.add('wide-sess');
   var T=targets(d.type,s,d.easy,d.knee),h='',i,ph=[],f;
   if(!d.fp)d.fp=['','',''];
+  if(d.rowsDone==null)d.rowsDone=d.rows&&T.fp?T.fp.sets:0;
   h+='<div class="card"><span class="eyebrow">'+esc(whereText(s))+'</span><h2 style="font-size:48px;text-transform:uppercase;margin:6px 0 2px">'+TYPES[d.type].name+'</h2><div class="row">'+(d.easy?'<span class="chip easy">Easy version</span>':'')+(d.red?'<span class="chip red">Red check</span>':'')+(d.knee?'<span class="chip">Knee: half squats</span>':'')+'</div><p class="note" style="margin-top:8px">'+TYPES[d.type].cue+(d.type==='easy'?'':' The blue edge marks where you are.')+'</p></div><div class="sess"><aside class="side"><div id="restbar" class="restbar" role="status"></div><div class="card outline"><span class="eyebrow">This session</span><ol id="outline"></ol></div></aside><div class="main">';
   if(d.type==='heavy'){
     h+=blk({key:'warm',title:'Warm-up',how:'Halos with the 16 kg, 5 each way. 5 slow goblet squats. One clean and 3 presses per side with a 20.',then:'Straight into your first set'});
     h+=blk({key:'press',n:1,title:'Clean &amp; press',name:'Clean & press',big:esc(T.press.bells)+' kg <small>'+T.press.sets+' × '+T.press.reps+'</small>',rest:[90],restText:'90 s to 2 min between sets',how:'One clean, then all the presses.'+(T.press.bells==='20+24'?' Swap the 24 to the other hand each set.':''),body:tokens('press',T.press.sets,d.sets.press)+verdict('press',d),then:'Rest 1 to 2 min, then squats'});
     h+=blk({key:'squat',n:2,title:'Front squat',big:esc(T.squat.bells)+' kg <small>'+T.squat.sets+' × '+T.squat.reps+'</small>',rest:[120],restText:'A full 2 min between sets',how:'3 seconds down, short pause, smooth up'+(T.squat.note?', with a '+esc(T.squat.note):'')+'. The knee sets the pace.',body:tokens('squat',T.squat.sets,d.sets.squat)+verdict('squat',d),then:'Rest 1 to 2 min, then floor press and rows'});
     f='<div class="fields">';for(i=0;i<T.fp.sets;i++)f+=numField('fp'+i,'Round '+(i+1)+' reps',d.fp[i],'reps');f+='</div>';
-    h+=blk({key:'fp',n:3,title:'Floor press + rows',big:T.fp.sets+' rounds',rest:[60],restText:'Row straight after pressing. 1 min between rounds',body:part('A. Floor press','two bells, '+esc(T.fp.bells)+' kg, 8-10 reps, stopping 1-2 short of failure')+f+goal(s.fp<FP.length-1?'10 reps on every round. The tracker then moves you to '+esc(FP[s.fp+1])+' kg.':'10 reps on every round.')+part('B. One-arm row','one bell, 8 per side, free hand on a chair')+rowsField(d)+goal('start with the 20 kg. Move to the 24 once 12 per side with the 20 is solid.')});
+    h+=blk({key:'fp',n:3,title:'Floor press + rows',big:T.fp.sets+' rounds',rest:[60],restText:'1 min after the rows, before the next round',how:'Each round is floor press, then rows on both sides, then the rest. Pressing and rowing use opposite muscles, so there is no timed rest between them: move to the rows once you have your breath and are set up.',body:part('A. Floor press','two bells, '+esc(T.fp.bells)+' kg, 8-10 reps, stopping 1-2 short of failure')+f+goal(s.fp<FP.length-1?'10 reps on every round. The tracker then moves you to '+esc(FP[s.fp+1])+' kg.':'10 reps on every round.')+part('B. One-arm row','one bell, 8 per side, free hand on a chair')+'<p class="q">Tap a round when both sides are rowed. That starts the rest.</p>'+tokens('rowsDone',T.fp.sets,d.rowsDone)+rowsField(d)+goal('start with the 20 kg. Move to the 24 once 12 per side with the 20 is solid.')});
   }else if(d.type==='engine'){
     if(d.easy){
       h+=blk({key:'row',title:'Row easy',big:'20 min <small>conversational</small>',how:'Full sentences, nose breathing. No hard reps today.',then:'2 to 3 min off the rower before abs'});
@@ -546,7 +547,7 @@ function renderWork(host,d,s){
   function nz(x){return String(x).trim()!==''}
   function started(k){
     if(k==='press'||k==='squat')return d.sets[k]>0;
-    if(k==='fp')return d.fp.some(nz);
+    if(k==='fp')return d.fp.some(nz)||d.rowsDone>0;
     if(k==='abs')return d.abs.some(nz);
     if(k==='fin')return d.pu.some(nz);
     if(k==='reps'||k==='sn'||k==='swings'||k==='abc')return d[k]>0;
@@ -555,7 +556,7 @@ function renderWork(host,d,s){
   function filled(a){return a.length>0&&a.every(function(x){return String(x).trim()!==''})}
   function isDone(k){
     if(k==='press'||k==='squat')return d.sets[k]>=T[k].sets;
-    if(k==='fp')return filled(d.fp.slice(0,T.fp.sets));
+    if(k==='fp')return filled(d.fp.slice(0,T.fp.sets))&&d.rowsDone>=T.fp.sets;
     if(k==='reps')return d.reps>=T.reps;
     if(k==='abs')return filled(d.abs.slice(0,T.abs));
     if(k==='swings')return d.swings>=T.swings;
@@ -564,7 +565,7 @@ function renderWork(host,d,s){
     if(k==='fin')return filled(d.pu.slice(0,T.rounds));
     return null;
   }
-  function progress(){var found=false;$$('.blk',host).forEach(function(b){var k=b.dataset.blk,r=isDone(k);b.classList.toggle('done',r===true);var now=r===false&&!found;if(now)found=true;b.classList.toggle('now',now);b.dataset.started=started(k)?'1':'';var li=$('#outline [data-ol="'+k+'"]');if(li){li.classList.toggle('done',r===true);li.classList.toggle('now',now)}})}
+  function progress(){var found=false;$$('.blk',host).forEach(function(b){var k=b.dataset.blk,r=isDone(k);b.classList.toggle('done',r===true);var now=r===false&&!found;if(now)found=true;b.classList.toggle('now',now);b.dataset.started=started(k)?'1':'';b.dataset.mid=k==='fp'&&d.fp.slice(0,T.fp.sets).filter(nz).length>d.rowsDone?'1':'';var li=$('#outline [data-ol="'+k+'"]');if(li){li.classList.toggle('done',r===true);li.classList.toggle('now',now)}})}
   function tap(){d.lastTap=Date.now();setDraft(d);progress()}
   $$('[data-tok]',host).forEach(function(box){
     var key=box.dataset.tok;
@@ -584,7 +585,7 @@ function renderWork(host,d,s){
   function bind(id,fn,isSet){var el=$('#'+id);if(el){el.oninput=function(){fn(el.value);setDraft(d)};if(isSet)el.onchange=function(){tap()}}}
   bind('pu0',function(v){d.pu[0]=v},1);bind('pu1',function(v){d.pu[1]=v},1);bind('lr0',function(v){d.lr[0]=v});bind('lr1',function(v){d.lr[1]=v});
   bind('metres',function(v){d.metres=v});bind('hr',function(v){d.hr=v});bind('mins',function(v){d.mins=v});bind('note',function(v){d.note=v});
-  [0,1,2].forEach(function(i){bind('abs'+i,function(v){d.abs[i]=v},1);bind('fp'+i,function(v){d.fp[i]=v},1)});
+  [0,1,2].forEach(function(i){bind('abs'+i,function(v){d.abs[i]=v},1);bind('fp'+i,function(v){d.fp[i]=v});var fe=$('#fp'+i);if(fe)fe.onchange=function(){progress()}});
   $$('#rows',host).forEach(function(rw){rw.onchange=function(){d.rows=rw.checked;setDraft(d)}});
   var rb=$('#rowbell');if(rb)rb.onchange=function(){d.rowBell=rb.value;setDraft(d)};
   var ap=$('#abcp');if(ap){ap.onclick=function(){d.abc++;$('#abcn').textContent=d.abc;tap()};$('#abcm').onclick=function(){d.abc=Math.max(0,d.abc-1);$('#abcn').textContent=d.abc;setDraft(d);progress()}}
@@ -605,6 +606,7 @@ function tickRest(){
     else if(cur.type==='easy')html='<span>Log it when you are done</span>';
     else if(!b)html='<span>All done. Rate the session and save</span>';
     else if(!cur.lastTap)html='<span>'+esc(b.dataset.name)+': start when you are ready</span>';
+    else if(b.dataset.mid)html='<span>Rows now: 8 per side, then tap the round</span>';
     else if(b.dataset.started&&b.dataset.clock)html='<span>'+esc(b.dataset.name)+': follow the timer</span>';
     else if(b.dataset.started&&!b.dataset.rmin)html='<span>'+esc(b.dataset.name)+'</span>';
     else{
@@ -654,7 +656,7 @@ function finish(d,s,T){
   var pu=[num(d.pu[0]),num(d.pu[1])].filter(ok);
   if(d.type==='heavy'){
     var fp=(d.fp||[]).slice(0,T.fp.sets).map(num).filter(ok);
-    e.d={press:{step:s.steps.press,bells:T.press.bells,sets:T.press.sets,reps:T.press.reps,done:d.sets.press},squat:{step:s.steps.squat,bells:T.squat.bells,sets:T.squat.sets,reps:T.squat.reps,done:d.sets.squat},fp:{bells:T.fp.bells,reps:fp},rows:!!d.rows,rowBell:d.rowBell||'20'};
+    e.d={press:{step:s.steps.press,bells:T.press.bells,sets:T.press.sets,reps:T.press.reps,done:d.sets.press},squat:{step:s.steps.squat,bells:T.squat.bells,sets:T.squat.sets,reps:T.squat.reps,done:d.sets.squat},fp:{bells:T.fp.bells,reps:fp},rows:d.rowsDone>0,rowsDone:d.rowsDone||0,rowBell:d.rowBell||'20'};
     if(!d.easy){e.v={press:d.v.press||'same',squat:d.v.squat||'same'};if(fp.length>=3&&fp.every(function(x){return x>=10})&&s.fp<FP.length-1)e.fp=s.fp+1}
   }else if(d.type==='engine'){
     e.d={reps:T.reps,done:d.reps,metres:num(d.metres),hr:num(d.hr),abs:d.abs.map(num).filter(ok)};
@@ -691,7 +693,7 @@ function exampleEvents(){
 }
 function detail(e){
   var d=e.d||{},o=[];
-  if(e.type==='heavy'){if(d.press)o.push('Press '+d.press.bells+' '+d.press.done+'/'+d.press.sets+' × '+d.press.reps);if(d.squat)o.push('Squat '+d.squat.bells+' '+d.squat.done+'/'+d.squat.sets+' × '+d.squat.reps);if(d.fp&&d.fp.reps&&d.fp.reps.length)o.push('Floor press '+d.fp.bells+' '+d.fp.reps.join(', '));if(d.rows)o.push('Rows '+(d.rowBell||'20')+' kg')}
+  if(e.type==='heavy'){if(d.press)o.push('Press '+d.press.bells+' '+d.press.done+'/'+d.press.sets+' × '+d.press.reps);if(d.squat)o.push('Squat '+d.squat.bells+' '+d.squat.done+'/'+d.squat.sets+' × '+d.squat.reps);if(d.fp&&d.fp.reps&&d.fp.reps.length)o.push('Floor press '+d.fp.bells+' '+d.fp.reps.join(', '));if(d.rows)o.push('Rows '+(d.rowBell||'20')+' kg'+(d.rowsDone!=null?' × '+d.rowsDone+' rounds':''))}
   else if(e.type==='engine'){o.push(d.reps?d.done+'/'+d.reps+' × 4 min':'Easy row');if(d.metres)o.push(d.metres+' m');if(d.hr)o.push('peak '+d.hr+' bpm');if(d.abs&&d.abs.length)o.push('Rollouts '+d.abs.join(', '))}
   else if(e.type==='flow'){if(d.swings)o.push('Swings '+d.swings+' × 10');if(d.sn)o.push('Snatches '+d.sn.kg+' kg '+d.sn.per+'/arm, '+d.sn.done+'/'+d.sn.sets+' sets @ '+clock(d.sn.int));if(d.abc)o.push('ABC '+d.abc.bells+' '+d.abc.done+'/'+d.abc.rounds);if(d.pu&&d.pu.length)o.push('Push-ups '+d.pu.join(', '));if(d.rows)o.push('Rows '+(d.rowBell||'20')+' kg')}
   else o.push({row:'Easy row',walk:'Walk',getup:'Get-up practice',snatch:'Snatch practice'}[d.what]||'Easy');
@@ -803,7 +805,7 @@ function stepTable(k,arr,cur){
 function renderPlan(evs,s){
   var host=$('#v-plan'),h='';
   h+='<div class="card"><span class="eyebrow">The plan</span><h3 style="margin-top:6px">Three sessions, in order</h3><p>Heavy, then Engine, then Power, with a day between when you can. A week is one lap of the three. Weeks 1-3 build, week 4 is easy, then it repeats. Easy is an optional fourth session.</p><p><b>One rule:</b> if every rep was crisp and every set ended with 2 or more reps left, move up a step. Otherwise repeat. No reps left twice in a row drops a step. Snatches and ABC rounds move up when every set was comfortably crisp. Steps are never skipped.</p><p class="note">The full plan, reasoning and sources are in <a href="'+DOC_URL+'">the plan document</a>.</p></div>';
-  h+='<div class="card"><h3>1 Heavy</h3><ol><li>Double clean &amp; press: one clean, then the presses. Rest 90 s to 2 min.</li><li>Double front squat: 3 seconds down, pause, smooth up. Rest 2 min.</li><li>Three rounds: double floor press, 8-10 reps to 1-2 short of failure, then one-arm rows, 8 per side, starting with the 20 kg.</li></ol><p class="note">Target effort 6-7. About 30-35 min, nearer 40 at the top steps. Rest 1-2 min between exercises.</p></div>';
+  h+='<div class="card"><h3>1 Heavy</h3><ol><li>Double clean &amp; press: one clean, then the presses. Rest 90 s to 2 min.</li><li>Double front squat: 3 seconds down, pause, smooth up. Rest 2 min.</li><li>Three rounds: double floor press, 8-10 reps to 1-2 short of failure, then one-arm rows, 8 per side, starting with the 20 kg. Rest 1 min after the rows.</li></ol><p class="note">Target effort 6-7. About 30-35 min, nearer 40 at the top steps. Rest 1-2 min between exercises.</p></div>';
   h+='<div class="card"><h3>2 Engine</h3><ol><li>Warm up 6-8 min.</li><li>4 × 4 min hard, 3 min very easy between. First ever session: 3 reps.</li><li>Cool down 2-3 min.</li><li>2-3 min off the rower, then ab wheel rollouts from the knees: 2 sets of 5 at first, building to 3 sets of 5-10.</li></ol><p class="note">Target effort 8-9. 35-40 min. Never row hard before lifting.</p></div>';
   h+='<div class="card"><h3>3 Power</h3><ol><li>Swings, 32 kg, 3 sets of 10 with full rest.</li><li>Snatches on the clock: 4 per arm, a new set every 1:20, 10 sets. The clock tightens as you move up steps.</li><li>ABC rounds: 2 cleans, 1 press, 3 front squats. Go when breathing settles.</li><li>Finisher, 2 rounds: push-ups and leg raises.</li></ol><p class="note">Target effort 6-7. 35-40 min. Warm up with halos and one light get-up per side. If it rates 8 or more twice running, ABC drops to 4 rounds until it rates lower.</p></div>';
   h+='<div class="card"><h3>Staying fresh</h3><ul><li>Two or three lows on the check is a red check: do the easy version.</li><li>Two red checks in a week: the rest of the week is easy and the wave restarts.</li><li>Easy version: 3 press sets, 2 squat sets, 2 floor press rounds, 6 snatch sets, 4 ABC rounds, 2 sets of swings, 20 min easy row.</li><li>Finish hard sessions four hours before bed where you can.</li><li>About 100 g of protein a day, and enough food that your weight holds.</li></ul></div>';
