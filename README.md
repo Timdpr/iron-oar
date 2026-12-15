@@ -30,6 +30,8 @@ gh api -X POST repos/{owner}/iron-oar/pages -f "source[branch]=main" -f "source[
 
 After a minute or two the app is at `https://<your-username>.github.io/iron-oar/`. The last command can also be done in the repo's Settings, under Pages: deploy from the `main` branch, root folder.
 
+This copy has its own address, `https://iron.timdpr.com/`, set by the `CNAME` file and a DNS record (`iron` as a CNAME for `<your-username>.github.io`). A separate address keeps its log apart from everything else on the main domain.
+
 The address is public, but it only serves the app. Your log never leaves your devices.
 
 ## Install it
