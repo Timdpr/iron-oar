@@ -6,6 +6,7 @@ A standalone training log for the three-session kettlebell and rowing plan (Heav
 
 - `index.html` is the whole app (markup, styles and script).
 - `manifest.webmanifest` and `icons/` make it installable.
+- `fonts/` holds the two typefaces, so the page loads nothing from other sites.
 - `sw.js` caches the app so it opens offline.
 - `serve.sh` runs it locally for development.
 
